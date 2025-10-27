@@ -1,0 +1,160 @@
+/* Barra superior para alinear menú y PDF */
+.top-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 2;
+}
+/* Botón PDF azul, sin efecto hover */
+.pdf-btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    margin-left: 0;
+}
+/* Botón PDF cuadrado, rojo suave, sin animación */
+.pdf-btn {
+    background: #e57373;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 0;
+}
+/* Botón PDF moderno exclusivo para facturas producto */
+/* Botón PDF cuadrado, rojo suave, sin animación */
+.pdf-btn {
+    background: #e57373;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 0;
+}
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 0;
+}
+.menu-btn {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1em;
+    padding: 6px 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    border: none;
+    text-decoration: none;
+    font-weight: 500;
+    color: #2d3e50;
+    transition: background 0.2s, color 0.2s;
+}
+.menu-icon {
+    font-size: 1.2em;
+}
+.titulo {
+    color: #2d3e50;
+    text-align: center;
+    margin-top: 40px;
+}
+.form-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 120px;
+}
+.busqueda-form {
+    background: #fff;
+    padding: 24px 32px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    display: flex; 
+    gap: 18px; 
+    align-items: flex-end; 
+    flex-wrap: wrap;
+}
+
+.search-part {
+    display: flex;
+    gap: 18px; /* Espacio entre el input y el botón "Buscar" */
+    align-items: flex-end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.form-group label {
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+.form-group input[type="text"] {
+    width: 140px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+.buscar-btn {
+    padding: 10px 24px;
+    background: #2d3e50;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.tabla-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.tabla-resultados {
+    margin: 30px 0 0 0;
+    border-collapse: collapse;
+    min-width: 400px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    overflow: hidden;
+}
+.tabla-resultados th {
+    background: #2d3e50;
+    color: #fff;
+    padding: 10px 18px;
+}
+.tabla-resultados td {
+    padding: 8px 12px;
+    text-align: center;
+}
+.valor-col {
+    text-align: right;
+}
+.total-label {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 16px;
+    font-size: 1.1em;
+    color: #2d3e50;
+}

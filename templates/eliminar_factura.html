@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Eliminar Factura</title>
+    <link rel="stylesheet" href="/static/css/ingresar_factura.css">
+</head>
+<body>
+    <a href="/sistema-factura" class="menu-btn"><span class="menu-icon">&#9776;</span> Sistema de Factura</a>
+    <div class="form-container">
+        <h1>Eliminar Factura</h1>
+        <form id="buscar-form">
+            <div class="form-group">
+                <label for="buscar_documento">Documento</label>
+                <input type="text" id="buscar_documento" name="buscar_documento" required>
+                <button type="submit" class="guardar-btn">Buscar</button>
+            </div>
+        </form>
+
+        <div id="factura-info" style="display:none;">
+            <fieldset>
+                <legend>Datos Generales</legend>
+                <div style="display: flex; gap: 18px;">
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label>Documento</label>
+                        <input type="text" id="documento" readonly>
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label>Fecha</label>
+                        <input type="date" id="fecha" readonly>
+                    </div>
+                    <div class="form-group" style="flex:2; min-width:180px;">
+                        <label>Nombre Cliente</label>
+                        <input type="text" id="cliente_nombre" readonly>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Detalle de Productos</legend>
+                <table id="lineas-factura">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Las filas de productos se agregarán aquí -->
+                    </tbody>
+                </table>
+            </fieldset>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;">
+                <button id="guardar-cambios-btn" type="button" class="guardar-btn" style="margin-right:40px;">Guardar Cambios</button>
+                <button id="eliminar-todo-btn" type="button" class="guardar-btn" style="background:#c0392b;margin-left:40px;">Eliminar Factura Completa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación y mensajes -->
+        <div id="modal-msg" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:1000;align-items:center;justify-content:center;">
+            <div style="background:#fff;padding:30px 24px 18px 24px;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.18);min-width:320px;max-width:90vw;text-align:center;">
+                <div id="modal-msg-text" style="color:#23405c;font-size:1.1em;margin-bottom:18px;font-weight:bold;"></div>
+                <div id="modal-msg-buttons">
+                    <button id="cerrar-modal-msg" style="background:#23405c;color:#fff;padding:8px 24px;border:none;border-radius:4px;font-size:1em;cursor:pointer;">Aceptar</button>
+                </div>
+            </div>
+        </div>
+
+    <script>
+    // Guardar cambios (eliminar productos y actualizar factura)
+    document.getElementById('guardar-cambios-btn').onclick = async function() {
+        const codigo = document.getElementById('documento').value;
+        if (!codigo) return;
+        // Solo se envían los productos que quedan
+        const payload = {
+            fecha: document.getElementById('fecha').value,
+            cliente_nombre: document.getElementById('cliente_nombre').value,
+            valor: lineasFactura.reduce((acc, l) => acc + l.cantidad * l.precio_unitario, 0),
+            itbis: lineasFactura.reduce((acc, l) => acc + l.cantidad * l.precio_unitario * 0.18, 0),
+            neto: lineasFactura.reduce((acc, l) => acc + l.cantidad * l.precio_unitario * 1.18, 0),
+            detalles: lineasFactura
+        };
+        try {
+            const resp = await fetch(`/editar-factura/${codigo}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const res = await resp.json();
+            if (resp.ok && res.mensaje) {
+                mostrarModalMsg(res.mensaje);
+            } else {
+                mostrarModalMsg(res.error || 'Error al guardar los cambios');
+            }
+        } catch {
+            mostrarModalMsg('Error al guardar los cambios');
+        }
+    }
+    </script>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación y mensajes -->
+    <div id="modal-msg" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:1000;align-items:center;justify-content:center;">
+      <div style="background:#fff;padding:30px 24px 18px 24px;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.18);min-width:320px;max-width:90vw;text-align:center;">
+        <div id="modal-msg-text" style="color:#23405c;font-size:1.1em;margin-bottom:18px;font-weight:bold;"></div>
+        <button id="cerrar-modal-msg" style="background:#23405c;color:#fff;padding:8px 24px;border:none;border-radius:4px;font-size:1em;cursor:pointer;">Aceptar</button>
+      </div>
+    </div>
+
+    <script>
+    let lineasFactura = [];
+    function renderizarTabla() {
+        const body = document.querySelector('#lineas-factura tbody');
+        body.innerHTML = '';
+        lineasFactura.forEach((linea, index) => {
+            const fila = `
+                <tr>
+                    <td>${linea.codigo_producto}</td>
+                    <td>${linea.descripcion || ''}</td>
+                    <td>${linea.cantidad}</td>
+                    <td>${linea.precio_unitario}</td>
+                    <td><button type="button" onclick="eliminarLinea(${index})" style="background:#c0392b;color:#fff;">Eliminar</button></td>
+                </tr>
+            `;
+            body.innerHTML += fila;
+        });
+    }
+    window.eliminarLinea = function(index) {
+        const codigo = document.getElementById('documento').value;
+        const producto = lineasFactura[index].codigo_producto;
+        mostrarModalConfirmacion(
+            '¿Seguro que deseas eliminar este producto de la factura?',
+            async function() {
+                try {
+                    const resp = await fetch(`/eliminar-linea-factura/${codigo}/${producto}`, { method: 'DELETE' });
+                    const res = await resp.json();
+                    if (resp.ok && res.mensaje) {
+                        mostrarModalMsg(res.mensaje);
+                        lineasFactura.splice(index, 1);
+                        renderizarTabla();
+                    } else {
+                        mostrarModalMsg(res.error || 'Error al eliminar el producto');
+                    }
+                } catch {
+                    mostrarModalMsg('Error al eliminar el producto');
+                }
+            }
+        );
+    }
+    // Modal de confirmación reutilizable
+    function mostrarModalConfirmacion(mensaje, onAceptar) {
+        document.getElementById('modal-msg-text').innerHTML = mensaje;
+        const botones = document.getElementById('modal-msg-buttons');
+        botones.innerHTML = `
+            <button id="modal-confirmar-btn" style="background:#c0392b;color:#fff;padding:8px 24px;border:none;border-radius:4px;font-size:1em;cursor:pointer;margin-right:18px;">Aceptar</button>
+            <button id="modal-cancelar-btn" style="background:#23405c;color:#fff;padding:8px 24px;border:none;border-radius:4px;font-size:1em;cursor:pointer;">Cancelar</button>
+        `;
+        document.getElementById('modal-msg').style.display = 'flex';
+        document.getElementById('modal-confirmar-btn').onclick = function() {
+            document.getElementById('modal-msg').style.display = 'none';
+            onAceptar();
+        };
+        document.getElementById('modal-cancelar-btn').onclick = function() {
+            document.getElementById('modal-msg').style.display = 'none';
+        };
+    }
+
+    document.getElementById('buscar-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const codigo = document.getElementById('buscar_documento').value.trim();
+        if (!codigo) return;
+        try {
+            const resp = await fetch(`/buscar-factura/${codigo}`);
+            if (!resp.ok) {
+                const res = await resp.json();
+                mostrarModalMsg(res.error || 'No se encontró la factura');
+                document.getElementById('factura-info').style.display = 'none';
+                return;
+            }
+            const data = await resp.json();
+            document.getElementById('documento').value = data.documento;
+            document.getElementById('fecha').value = data.fecha;
+            document.getElementById('cliente_nombre').value = data.cliente_nombre;
+            lineasFactura = data.detalles || [];
+            renderizarTabla();
+            document.getElementById('factura-info').style.display = '';
+        } catch (err) {
+            mostrarModalMsg('Error al buscar la factura');
+        }
+    });
+
+    document.getElementById('eliminar-todo-btn').onclick = function() {
+        const codigo = document.getElementById('documento').value;
+        if (!codigo) return;
+        mostrarModalConfirmacion(
+            '¿Seguro que deseas eliminar la factura completa? Esta acción no se puede deshacer.',
+            async function() {
+                try {
+                    const resp = await fetch(`/eliminar-factura/${codigo}`, { method: 'DELETE' });
+                    const res = await resp.json();
+                    if (resp.ok && res.mensaje) {
+                        mostrarModalMsg(res.mensaje);
+                        document.getElementById('factura-info').style.display = 'none';
+                    } else {
+                        mostrarModalMsg(res.error || 'Error al eliminar la factura');
+                    }
+                } catch {
+                    mostrarModalMsg('Error al eliminar la factura');
+                }
+            }
+        );
+    }
+
+    function mostrarModalMsg(msg) {
+        document.getElementById('modal-msg-text').innerHTML = msg;
+        const botones = document.getElementById('modal-msg-buttons');
+        botones.innerHTML = `<button id="cerrar-modal-msg" style="background:#23405c;color:#fff;padding:8px 24px;border:none;border-radius:4px;font-size:1em;cursor:pointer;">Aceptar</button>`;
+        document.getElementById('modal-msg').style.display = 'flex';
+        document.getElementById('cerrar-modal-msg').onclick = function() {
+            document.getElementById('modal-msg').style.display = 'none';
+            // Recargar si el mensaje es de éxito
+            const msg = document.getElementById('modal-msg-text').innerText || '';
+            if (msg.toLowerCase().includes('éxito') || msg.toLowerCase().includes('exito')) {
+                location.reload();
+            }
+        };
+    }
+    </script>
+</body>
+</html>

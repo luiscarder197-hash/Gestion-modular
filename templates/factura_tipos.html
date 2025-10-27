@@ -1,0 +1,420 @@
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Antigüedad de Saldos</title>
+    <!-- Incluir Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Usamos la fuente Inter para un estilo profesional y moderno */
+        body { 
+            font-family: 'Inter', sans-serif; 
+        }
+        
+        /* Estilos personalizados para crear las divisiones de la cuadrícula en las filas de datos */
+        .simple-table {
+            table-layout: fixed; /* CRUCIAL: Asegura que los anchos fijos se respeten */
+        }
+        
+        /* DEFINICIÓN EXPLÍCITA DE ANCHOS PARA ALINEACIÓN PERFECTA DE COLUMNAS */
+        /* Columna 1: 5% (Vacío/Indentación) */
+        .simple-table tr td:nth-child(1) { width: 5%; } 
+        /* Columna 2: 15% (Documento) */
+        .simple-table tr td:nth-child(2) { width: 15%; } 
+        /* Columna 3: 15% (Fecha / Origen) - REDUCIDO DE 20% A 15% */
+        .simple-table tr td:nth-child(3) { width: 15%; } 
+        /* Columnas 4 a 8: 13% cada una (Montos. 5 * 13% = 65%. Total 5+15+15+65 = 100%) - AUMENTADO DE 12% A 13% */
+        .simple-table tr td:nth-child(4),
+        .simple-table tr td:nth-child(5),
+        .simple-table tr td:nth-child(6),
+        .simple-table tr td:nth-child(7),
+        .simple-table tr td:nth-child(8) { 
+            width: 13%; 
+        }
+        /* FIN DE DEFINICIÓN DE ANCHOS */
+
+        /* Estilos base para todas las celdas, incluyendo bordes de cuadrícula por defecto */
+        .simple-table td {
+            /* Border inferior y derecho general - AHORA NEGRO */
+            border-bottom: 1px solid black; 
+            padding: 0.75rem 0.5rem; /* py-3 px-2 */
+            height: 2.5rem; 
+            vertical-align: middle;
+        }
+        
+        /* Quitamos el borde derecho de la última columna en cada fila de detalle/subtotal que lo tienen */
+        /* Nota: Para las filas de detalle, la última celda debe ser la Columna 8 */
+        .simple-table tr:not(.header-row) td:nth-child(8),
+        .simple-table tr:not(.header-row) td[colspan="8"] {
+            border-right: none;
+        }
+
+
+        /* Estilo para las celdas del encabezado (primera fila/bloque) */
+        .header-row td {
+            font-weight: bold;
+            text-align: center;
+            background-color: #d1d5db; 
+            text-transform: uppercase;
+            font-size: 0.75rem; 
+            color: #1f2937; 
+            padding: 0.5rem 0.25rem;
+            /* Borde inferior: doble negro para cerrar el bloque de encabezado */
+            border-bottom: 2px solid black; 
+            border-right: 1px solid black;
+        }
+        
+        .header-row td:last-child {
+            border-right: none;
+        }
+        
+        /* Borde superior para la fila de encabezado (para línea continua) */
+        .header-row {
+            /* Borde superior y bordes laterales para cerrar el bloque del encabezado */
+            border-top: 1px solid black;
+            border-left: 1px solid black;
+            border-right: 1px solid black;
+        }
+        
+        /* ESTILO: Fila invisible para crear la separación de bloque (Gap) */
+        .separation-row {
+            border: none !important; /* Asegura que la fila en sí no tenga bordes */
+        }
+        .separation-row td {
+            border: none !important; /* Quitamos TODOS los bordes en las celdas */
+            padding: 0 !important;
+            height: 35px !important; 
+            background-color: white !important;
+        }
+        
+        /* ESTILO: Fila para Subtítulos sin bordes (nueva fila 4) */
+        .subtitle-row {
+            border: none !important; /* Asegura que la fila en sí no tenga bordes */
+        }
+        .subtitle-row td {
+            border: none !important; 
+            padding: 4px 1rem !important; 
+            height: auto !important;
+            background-color: white !important;
+            font-size: 0.9rem;
+        }
+        
+        /* Ajuste para las celdas de fecha/origen en el detalle */
+        .date-origin-cell {
+            padding-left: 0.25rem !important;
+            padding-right: 0.25rem !important;
+        }
+        
+        /* Estilo para Subtotales y Porcentajes: sin color de fondo ni divisiones internas */
+        /* APLICAMOS UN AJUSTE A LAS CELDAS DE SUBTOTAL/PORCENTAJE PARA QUITAR LOS BORDES LATERALES */
+        .subtotal-row-clean td {
+            /* Mantenemos la eliminación de bordes de cuadrícula vertical y horizontal internos */
+            border-right: none !important; 
+            border-bottom: none !important; 
+            padding: 0.75rem 0.5rem !important; /* Restaurar padding */
+        }
+
+        /* ESTILO: Fila para Porcentajes (la base de la fila 12) */
+        .percentage-row td {
+            /* Mantenemos la eliminación de bordes de cuadrícula vertical y horizontal internos */
+            border-right: none !important; 
+            border-bottom: none !important; 
+            padding-top: 0.25rem !important; /* py-1 */
+            padding-bottom: 0.25rem !important; /* py-1 */
+            font-size: 0.75rem; /* text-xs */
+            height: auto !important;
+        }
+
+        /* ************************************************************ */
+        /* NUEVOS ESTILOS PARA LAS FILAS FINALES (GRAN TOTAL Y PORCENTAJES) */
+        /* ************************************************************ */
+        /* Esta clase quita los bordes de cuadrícula heredados (vertical y horizontal) */
+        .clear-cell-borders td {
+            border-right: none !important; 
+            border-bottom: none !important; 
+        }
+
+        /* Borde lateral izquierdo y derecho para la fila de DETALLE y GRAN TOTAL */
+        .detail-row-container {
+            border-left: 1px solid black;
+            border-right: 1px solid black;
+        }
+        
+        /* Clase para quitar los bordes LATERLES de Subtotales y Porcentajes (SOLO HORIZONTALES) */
+        .no-side-borders {
+            border-left: none !important;
+            border-right: none !important;
+        }
+        
+        /* Estilo específico para las celdas de antigüedad del GRAN TOTAL */
+        .gran-total-antiguedad-cell {
+            /* Asegura que la celda de la tabla no tenga su propio borde inferior */
+            border-bottom: none !important; 
+        }
+
+        /* Estilo para ajustar el porcentaje final justo debajo del monto */
+        .final-total-container {
+            /* Usamos flexbox con columna para apilar el monto y el porcentaje */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end; /* Alineación a la derecha como el resto de los números */
+        }
+
+        /* Ajuste para el div que contiene el porcentaje final (el 100%) */
+        .final-percentage-align {
+            padding-top: 0; /* Quitar padding superior */
+            margin-top: 0; /* Quitar margen superior */
+            padding-bottom: 0.5rem; /* Asegurar padding inferior para espacio */
+            line-height: 1; /* Reducir la altura de línea */
+            width: 100%; /* Asegurar que ocupe todo el ancho para centrar el texto */
+        }
+        
+        /* ************************************************************ */
+        /* ESTILOS DE IMPRESIÓN (MEDIOS) */
+        /* ************************************************************ */
+        @media print {
+            /* Ocultar el botón de imprimir */
+            .no-print {
+                display: none !important;
+            }
+
+            /* Quitar el fondo del body y centrado para la impresión */
+            body {
+                background-color: white !important;
+                /* Eliminamos el flex para que el contenido fluya normalmente */
+                display: block; 
+                padding: 0;
+                margin: 0;
+            }
+            
+            /* Ajustar el contenedor principal de la tabla para que ocupe el 100% de la página impresa */
+            .max-w-4xl {
+                max-width: 100%;
+            }
+            
+            /* Intentar forzar la orientación horizontal. 
+            NOTA: Esto es solo una SUGERENCIA al navegador, la configuración final es del usuario/impresora. */
+            @page {
+                size: landscape; /* Sugiere orientación horizontal */
+                margin: 0.5in; /* Márgenes razonables para impresión */
+            }
+
+            /* Asegurar que todos los elementos de la tabla y texto sean negros y visibles */
+            .simple-table, .simple-table td, .simple-table th {
+                color: black !important;
+                -webkit-print-color-adjust: exact; /* Para forzar el color de fondo en el encabezado (d1d5db) */
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<!-- Centra el contenido vertical y horizontalmente en la pantalla -->
+<body class="bg-white min-h-screen flex flex-col justify-start items-center p-4 sm:p-8">
+    
+    <div class="text-center space-y-3 p-6 rounded-lg mb-8">
+        <!-- Título principal: REDUCIDO de text-3xl/4xl a text-2xl/3xl -->
+        <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+            REPORTE DE ANTIGÜEDAD DE SALDOS: CLIENTES
+        </h1>
+        
+        <!-- Fecha de corte: REDUCIDO de text-xl/2xl a text-lg/xl -->
+        <p class="text-lg font-medium text-gray-600 sm:text-xl">
+            FECHA DE CORTE {{ fecha_corte }}
+        </p>
+    </div>
+
+    <!-- BOTÓN DE IMPRIMIR - Usa la clase no-print para ocultarse al imprimir -->
+    <div class="mb-6 w-full max-w-4xl no-print flex justify-end">
+        <button 
+            onclick="window.print()" 
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out flex items-center"
+        >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m0 0v2a2 2 0 002 2h6a2 2 0 002-2v-2m-10 0h10"></path></svg>
+            Imprimir Reporte
+        </button>
+    </div>
+
+    <!-- Contenedor de la Tabla -->
+    <div class="w-full max-w-4xl mx-auto overflow-x-auto">
+        <table class="simple-table w-full border-collapse bg-white">
+            <tbody class="text-sm">
+                
+                <!-- FILA 1: ENCABEZADO -->
+                <tr class="header-row">
+                    <td></td>
+                    <td>DOCUMENTO</td>
+                    <td>
+                        <div class="flex justify-between items-center w-full">
+                            <span>FECHA</span>
+                            <span>ORIGEN</span>
+                        </div>
+                    </td>
+                    <td>1 - 30</td>
+                    <td>31 - 60</td>
+                    <td>61 - 90</td>
+                    <td>MÁS DE 91</td>
+                    <td>TOTAL</td>
+                </tr>
+                
+                <!-- FILA 2: SEPARACIÓN (Gap) -->
+                <tr class="separation-row">
+                    <td colspan="8"></td>
+                </tr>
+
+                {% for cliente in clientes %}
+                <!-- BLOQUE DE CLIENTE -->
+                <tr class="hover:bg-gray-50 detail-row-container">
+                    <td colspan="8" class="border-t border-b border-black py-2 px-4 text-left font-semibold border-r-0 border-l-0">
+                        <div class="flex justify-between items-center w-full">
+                            <span class="text-gray-800 text-sm sm:text-base">{{ cliente.nombre }} ({{ cliente.codigo }})</span>
+                            <span class="text-gray-600 text-sm sm:text-base font-normal whitespace-nowrap">Límite de crédito RD$ {{ cliente.limite_credito|format_number }}</span>
+                        </div>
+                    </td>
+                </tr>
+
+                {% for sucursal in cliente.sucursales %}
+                <!-- FILA 4: SUBTÍTULO (Sucursal) -->
+                <tr class="subtitle-row">
+                    <td colspan="8">
+                        <div class="flex items-center w-full pl-4 text-gray-700">
+                            <span class="font-bold pr-8">{{ sucursal.codigo }}</span>
+                            <span class="font-medium">{{ sucursal.nombre }}</span>
+                        </div>
+                    </td>
+                </tr>
+                
+                {% for factura in sucursal.facturas %}
+                <!-- FILA DE DATOS DETALLADOS -->
+                <tr class="{% if loop.first %}border-t border-black{% endif %} hover:bg-gray-50 detail-row-container">
+                    <td class="border-l border-black"></td> 
+                    <td class="text-left font-medium">{{ factura.numero }}</td>
+                    <td class="date-origin-cell">
+                        <div class="flex justify-between items-center w-full">
+                            <span class="text-left">{{ factura.fecha }}</span>
+                            <span class="text-right font-medium">{{ factura.tipo }}</span>
+                        </div>
+                    </td>
+                    <td class="text-right">{{ factura.dias_1_30|format_number if factura.dias_1_30 else '-' }}</td> 
+                    <td class="text-right">{{ factura.dias_31_60|format_number if factura.dias_31_60 else '-' }}</td> 
+                    <td class="text-right">{{ factura.dias_61_90|format_number if factura.dias_61_90 else '-' }}</td> 
+                    <td class="text-right">{{ factura.dias_mas_91|format_number if factura.dias_mas_91 else '-' }}</td> 
+                    <td class="text-right font-semibold border-r border-black">{{ factura.total|format_number }}</td> 
+                </tr>
+                {% endfor %}
+                
+                <!-- SUBTOTAL PARA SUCURSAL -->
+                <tr class="subtotal-row-clean font-bold no-side-borders">
+                    <td class="border-b border-black"></td> 
+                    <td colspan="2" class="text-left pl-4 whitespace-nowrap border-b border-black">SUBTOTAL PARA {{ sucursal.codigo }}</td>
+                    <td class="text-right border-b border-black">{{ sucursal.subtotal_1_30|format_number }}</td>
+                    <td class="text-right border-b border-black">{{ sucursal.subtotal_31_60|format_number }}</td>
+                    <td class="text-right border-b border-black">{{ sucursal.subtotal_61_90|format_number }}</td>
+                    <td class="text-right border-b border-black">{{ sucursal.subtotal_mas_91|format_number }}</td>
+                    <td class="text-right border-b border-black">{{ sucursal.total|format_number }}</td> 
+                </tr>
+                {% endfor %}
+                
+                <!-- SUBTOTAL PARA CLIENTE -->
+                <tr class="subtotal-row-clean font-bold no-side-borders">
+                    <td class="border-b-2 border-black"></td> 
+                    <td colspan="2" class="text-left pl-4 whitespace-nowrap border-b-2 border-black">SUBTOTAL PARA {{ cliente.codigo }}</td>
+                    <td class="text-right border-b-2 border-black">{{ cliente.subtotal_1_30|format_number }}</td>
+                    <td class="text-right border-b-2 border-black">{{ cliente.subtotal_31_60|format_number }}</td>
+                    <td class="text-right border-b-2 border-black">{{ cliente.subtotal_61_90|format_number }}</td>
+                    <td class="text-right border-b-2 border-black">{{ cliente.subtotal_mas_91|format_number }}</td>
+                    <td class="text-right border-b-2 border-black">{{ cliente.total|format_number }}</td> 
+                </tr>
+                
+                <!-- PORCENTAJES DE DISTRIBUCIÓN -->
+                <tr class="percentage-row text-gray-700 no-side-borders">
+                    <td class="border-b border-black"></td> 
+                    <td colspan="2" class="text-left pl-4 border-b border-black"></td> 
+                    <td class="text-right font-medium pr-2 border-b border-black">{{ cliente.porcentaje_1_30|format_percentage }}</td> 
+                    <td class="text-right font-medium pr-2 border-b border-black">{{ cliente.porcentaje_31_60|format_percentage }}</td>
+                    <td class="text-right font-medium pr-2 border-b border-black">{{ cliente.porcentaje_61_90|format_percentage }}</td>
+                    <td class="text-right font-medium pr-2 border-b border-black">{{ cliente.porcentaje_mas_91|format_percentage }}</td>
+                    <td class="text-right font-medium pr-2 border-b border-black"></td> 
+                </tr>
+                
+                <!-- SEPARACIÓN (Gap) -->
+                <tr class="separation-row">
+                    <td colspan="8"></td>
+                </tr>
+                {% endfor %}
+                
+                <!-- FILA 11: CIERRE FINAL - GRAN TOTAL -->
+                <tr class="font-bold h-[4.5rem] clear-cell-borders text-sm text-gray-800 detail-row-container border-b-2 border-black">
+                    <!-- Columna 1-3: Etiqueta -->
+                    <td colspan="3" class="text-left pl-4 border-t border-black h-full border-l border-black">
+                        <div class="flex items-start h-[28px] pt-1">GRAN TOTAL RD$</div>
+                    </td>
+                    
+                    <!-- Columna 4 (1 - 30): Valor y Porcentaje -->
+                    <td class="border-t border-black h-full pr-2 pt-2 text-right gran-total-antiguedad-cell">
+                        <div class="text-right pb-0.5">
+                            {{ gran_total.total_1_30|format_number }}
+                        </div>
+                        <div class="border-b-2 border-black w-full"></div>
+                        <div class="border-b-2 border-black w-full mt-1"></div>
+                        <div class="text-right text-xs font-medium text-gray-700 pt-1 pb-0.5">
+                            {{ gran_total.porcentaje_1_30|format_percentage }}
+                        </div>
+                    </td>
+
+                    <!-- Columna 5 (31 - 60): Valor y Porcentaje -->
+                    <td class="border-t border-black h-full pr-2 pt-2 text-right gran-total-antiguedad-cell">
+                        <div class="text-right pb-0.5">
+                            {{ gran_total.total_31_60|format_number }}
+                        </div>
+                        <div class="border-b-2 border-black w-full"></div>
+                        <div class="border-b-2 border-black w-full mt-1"></div>
+                        <div class="text-right text-xs font-medium text-gray-700 pt-1 pb-0.5">
+                            {{ gran_total.porcentaje_31_60|format_percentage }}
+                        </div>
+                    </td>
+
+                    <!-- Columna 6 (61 - 90): Valor y Porcentaje -->
+                    <td class="border-t border-black h-full pr-2 pt-2 text-right gran-total-antiguedad-cell">
+                        <div class="text-right pb-0.5">
+                            {{ gran_total.total_61_90|format_number }}
+                        </div>
+                        <div class="border-b-2 border-black w-full"></div>
+                        <div class="border-b-2 border-black w-full mt-1"></div>
+                        <div class="text-right text-xs font-medium text-gray-700 pt-1 pb-0.5">
+                            {{ gran_total.porcentaje_61_90|format_percentage }}
+                        </div>
+                    </td>
+
+                    <!-- Columna 7 (MÁS DE 91): Valor y Porcentaje -->
+                    <td class="border-t border-black h-full pr-2 pt-2 text-right gran-total-antiguedad-cell">
+                        <div class="text-right pb-0.5">
+                            {{ gran_total.total_mas_91|format_number }}
+                        </div>
+                        <div class="border-b-2 border-black w-full"></div>
+                        <div class="border-b-2 border-black w-full mt-1"></div>
+                        <div class="text-right text-xs font-medium text-gray-700 pt-1 pb-0.5">
+                            {{ gran_total.porcentaje_mas_91|format_percentage }}
+                        </div>
+                    </td>
+
+                    <!-- Columna 8 (TOTAL): Mantenemos el espacio sin mostrar porcentaje -->
+                    <td class="border-t border-black h-full pr-2 pt-2 text-right gran-total-antiguedad-cell border-r border-black">
+                        <div class="text-right pb-0.5">
+                            {{ gran_total.total|format_number }}
+                        </div>
+                        <div class="border-b-2 border-black w-full"></div>
+                        <div class="border-b-2 border-black w-full mt-1"></div>
+                        <div class="text-right text-xs font-medium text-gray-700 pt-1 pb-0.5">
+                            &nbsp;<!-- Espacio en blanco para mantener la alineación -->
+                        </div>
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
+

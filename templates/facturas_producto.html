@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Facturas Producto</title>
+    <link rel="stylesheet" href="/static/css/facturas_producto.css">
+</head>
+<body>
+    <div class="top-bar">
+        <a class="back-link menu-btn" href="/">
+            <span class="menu-icon">&#9776;</span> Menú
+        </a>
+    </div>
+    <h1 class="titulo">Facturas Producto</h1>
+
+    <div class="form-container">
+        <form method="get" action="/facturas-producto" class="busqueda-form">
+            
+            <div class="form-group">
+                <label for="factura">No. Factura</label>
+                <input type="text" id="factura" name="factura" required value="{{ factura if factura is defined and factura is not none else '' }}">
+            </div>
+            
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button type="submit" class="buscar-btn">Buscar</button>
+                
+                <button type="submit" formaction="/pdf/facturas-producto" formmethod="post" class="pdf-btn">PDF</button>
+            </div>
+
+        </form>
+    </div>
+    {% if resultados %}
+    <div class="tabla-container">
+        <table class="tabla-resultados">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Precio</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in resultados %}
+                <tr>
+                    <td>{{ fila.codigo }}</td>
+                    <td>{{ fila.descripcion }}</td>
+                    <td class="valor-col">{{ '{:,.2f}'.format(fila.precio) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="total-label">Total precio: {{ '{:,.2f}'.format(total_precio) }}</div>
+    </div>
+    {% endif %}
+</body>
+</html>

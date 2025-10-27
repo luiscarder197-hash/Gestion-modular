@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Facturas Vendedor</title>
+    <link rel="stylesheet" href="/static/css/facturas_vendedor.css">
+</head>
+<body>
+    <div class="top-bar">
+        <a class="back-link menu-btn" href="/">
+            <span class="menu-icon">&#9776;</span> Menú
+        </a>
+    </div>
+    <h1 class="titulo">Facturas Vendedor</h1>
+    <div class="form-container">
+        <form method="get" action="/facturas-vendedor" class="busqueda-form">
+            <div class="form-group">
+                <label for="vendedor">No. Vendedor</label>
+                <input type="text" id="vendedor" name="vendedor" required value="{{ vendedor if vendedor else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="fecha_inicio">Desde</label>
+                <input type="date" id="fecha_inicio" name="fecha_inicio" required value="{{ fecha_inicio if fecha_inicio else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="fecha_fin">Hasta</label>
+                <input type="date" id="fecha_fin" name="fecha_fin" required value="{{ fecha_fin if fecha_fin else '' }}">
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button type="submit" class="buscar-btn">Buscar</button>
+                <button type="submit" formaction="/pdf/facturas-vendedor" formmethod="post" class="pdf-btn">PDF</button>
+            </div>
+        </form>
+    </div>
+
+    {% if resultados %}
+    <div class="tabla-container">
+        <table class="tabla-resultados">
+            <thead>
+                <tr>
+                    <th>Documento</th>
+                    <th>Código</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in resultados %}
+                <tr>
+                    <td>{{ fila.documento }}</td>
+                    <td>{{ fila.codigo }}</td>
+                    <td>{{ fila.cantidad }}</td>
+                    <td class="valor-col">{{ '{:,.2f}'.format(fila.precio) }}</td>
+                    <td class="valor-col">{{ '{:,.2f}'.format(fila.valor) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="total-label">Total: {{ '{:,.2f}'.format(total) }}</div>
+    </div>
+    {% endif %}
+</body>
+</html>

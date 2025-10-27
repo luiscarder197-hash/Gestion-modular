@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filtro de Antigüedad de Saldos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white min-h-screen flex flex-col justify-center items-center p-8">
+    <div class="w-full max-w-6xl bg-gray-100 rounded-lg shadow-lg p-8">
+    <h2 class="text-2xl font-bold mb-4 text-center">Filtrar Antigüedad de Saldos</h2>
+
+    <!-- Contenedor para mensajes (errores / avisos) -->
+    <div id="filtroMessage" class="hidden mb-4 max-w-4xl mx-auto px-4 py-3 rounded-lg text-center"></div>
+
+    <form id="filtroForm" class="grid grid-cols-1 md:grid-cols-4 gap-6" method="get" action="/ver_facturas_tipos">
+            <div>
+                <label for="cliente" class="block text-gray-700 font-semibold mb-3">Cliente</label>
+                <input type="text" id="cliente" name="cliente" 
+                    class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-gray-200 cursor-pointer hover:bg-gray-100 transition-colors" 
+                    placeholder="Doble clic para buscar..." 
+                    readonly required 
+                    ondblclick="abrirModalCliente()">
+            </div>
+            <div>
+                <label for="tienda" class="block text-gray-700 font-semibold mb-3">Tienda</label>
+                <select id="tienda" name="tienda" 
+                    class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white hover:border-gray-400 transition-colors focus:ring-2 focus:ring-blue-500">
+                    <option value="">Todas las tiendas</option>
+                    {% for tienda in tiendas %}
+                    <option value="{{ tienda.codigo }}">Sucursal {{ tienda.nombre }} ({{ tienda.codigo }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="fecha_inicio" class="block text-gray-700 font-semibold mb-3">Fecha inicio</label>
+                <input type="date" id="fecha_inicio" name="fecha_inicio" 
+                    class="w-full border border-gray-300 rounded-lg px-4 py-3 hover:border-gray-400 transition-colors focus:ring-2 focus:ring-blue-500" 
+                    required>
+            </div>
+            <div>
+                <label for="fecha_fin" class="block text-gray-700 font-semibold mb-3">Fecha fin</label>
+                <input type="date" id="fecha_fin" name="fecha_fin" 
+                    class="w-full border border-gray-300 rounded-lg px-4 py-3 hover:border-gray-400 transition-colors focus:ring-2 focus:ring-blue-500" 
+                    required>
+            </div>
+            <input type="hidden" name="tipo" value="2">
+            <div class="col-span-1 md:col-span-4 flex justify-center mt-4">
+                <button id="buscarBtn" type="submit" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">
+                    Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal flotante de búsqueda de cliente -->
+    <div id="modal-buscar-cliente" class="modal-overlay" style="display:none;">
+        <div class="modal-content search-modal">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Buscar Cliente</h2>
+            <input type="text" id="busqueda-cliente" placeholder="Buscar cliente por nombre...">
+            <div class="tabla-scroll mt-4">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Nombre Cliente</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-clientes"></tbody>
+                </table>
+            </div>
+            <button class="mt-4 bg-[#23405c] hover:bg-[#1a3044] text-white font-bold py-2 px-4 rounded-lg" onclick="cerrarModalCliente()">Cerrar</button>
+        </div>
+    </div>
+
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content.search-modal {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            width: 90%;
+            max-width: 500px;
+            min-height: 350px;
+            max-height: 500px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .tabla-scroll { flex: 1 1 auto; min-height: 0; max-height: 300px; overflow-y: scroll; margin-bottom: 1rem; }
+        .search-modal table { width: 100%; border-collapse: collapse; min-width: 100%; }
+        .search-modal th, .search-modal td { padding: 0.75rem 1rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        .search-modal tbody tr { cursor: pointer; transition: background-color 0.2s; }
+        .search-modal tbody tr:hover { background-color: #f3f4f6; }
+    </style>
+
+    <script>
+        let timeoutId;
+        const clienteInput = document.getElementById('cliente');
+        const modalBuscarCliente = document.getElementById('modal-buscar-cliente');
+        const busquedaCliente = document.getElementById('busqueda-cliente');
+        const listaClientes = document.getElementById('lista-clientes');
+
+        function abrirModalCliente() {
+            modalBuscarCliente.style.display = 'flex';
+            busquedaCliente.value = '';
+            listaClientes.innerHTML = '<tr><td>Escriba para buscar...</td></tr>';
+            busquedaCliente.focus();
+        }
+
+        function cerrarModalCliente() {
+            modalBuscarCliente.style.display = 'none';
+        }
+
+        async function buscarClientes(query) {
+            try {
+                listaClientes.innerHTML = '<tr><td>Buscando...</td></tr>';
+                const response = await fetch(`/buscar-clientes?query=${encodeURIComponent(query)}`);
+                if (!response.ok) throw new Error('Error en la búsqueda');
+                const resultados = await response.json();
+                renderizarListaClientes(resultados);
+            } catch (error) {
+                listaClientes.innerHTML = '<tr><td>Error al buscar</td></tr>';
+                console.error('Error:', error);
+            }
+        }
+
+        busquedaCliente.addEventListener('input', function() {
+            const query = this.value.trim();
+            
+            // Cancelar la búsqueda anterior si existe
+            if (timeoutId) clearTimeout(timeoutId);
+            
+            // Si el campo está vacío, mostrar mensaje
+            if (!query) {
+                listaClientes.innerHTML = '<tr><td>Escriba para buscar...</td></tr>';
+                return;
+            }
+            
+            // Esperar 300ms después de que el usuario deje de escribir
+            timeoutId = setTimeout(() => {
+                buscarClientes(query);
+            }, 300);
+        });
+        function renderizarListaClientes(lista) {
+            listaClientes.innerHTML = '';
+            if (lista.length === 0) {
+                listaClientes.innerHTML = '<tr><td>No hay resultados</td></tr>';
+                return;
+            }
+            
+            lista.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50 cursor-pointer';
+                tr.innerHTML = `
+                    <td class="py-2">
+                        <div class="font-medium">${c.nombre}</div>
+                        <div class="text-sm text-gray-500">RNC: ${c.rnc}</div>
+                    </td>`;
+                    
+                // Agregar evento de clic simple en lugar de doble clic
+                tr.onclick = () => {
+                    clienteInput.value = c.nombre;
+                    cerrarModalCliente();
+                };
+                
+                listaClientes.appendChild(tr);
+            });
+        }
+    </script>
+    <script>
+        // Interceptar submit para comprobar si hay datos en el servidor antes de abrir nueva pestaña
+        document.getElementById('filtroForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const params = new URLSearchParams(new FormData(form));
+            try {
+                const urlCheck = '/ver_facturas_tipos/check?' + params.toString();
+                const resp = await fetch(urlCheck);
+                if (!resp.ok) throw new Error('Error al verificar en el servidor');
+                const data = await resp.json();
+                if (data.has_data) {
+                    // Abrir la URL en nueva pestaña
+                    window.open(data.url, '_blank');
+                } else {
+                    showMessage('No hay datos para los filtros seleccionados.', 'warning');
+                }
+            } catch (err) {
+                console.error(err);
+                showMessage('Error al verificar los datos. Intente de nuevo.', 'error');
+            }
+        });
+
+        // Función para mostrar mensajes integrados (success, warning, error)
+        function showMessage(text, type='info', timeout=6000) {
+            const el = document.getElementById('filtroMessage');
+            el.classList.remove('hidden');
+            el.textContent = text;
+            // Reset classes
+            el.className = '';
+            el.classList.add('mb-4','max-w-4xl','mx-auto','px-4','py-3','rounded-lg','text-center');
+            if (type === 'success') {
+                el.classList.add('bg-green-100','text-green-800','border','border-green-200');
+            } else if (type === 'warning') {
+                el.classList.add('bg-yellow-100','text-yellow-800','border','border-yellow-200');
+            } else if (type === 'error') {
+                el.classList.add('bg-red-100','text-red-800','border','border-red-200');
+            } else {
+                el.classList.add('bg-blue-50','text-blue-800','border','border-blue-100');
+            }
+            // Auto hide
+            if (timeout > 0) {
+                setTimeout(() => { el.classList.add('hidden'); }, timeout);
+            }
+        }
+    </script>
+</body>
+</html>

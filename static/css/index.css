@@ -1,0 +1,41 @@
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 0;
+}
+.titulo {
+    color: #2d3e50;
+    text-align: center;
+    margin-top: 40px;
+}
+ul.menu-principal {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 60px;
+}
+ul.menu-principal li {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+}
+ul.menu-principal li:hover {
+    box-shadow: 0 4px 16px rgba(44,62,80,0.16);
+}
+ul.menu-principal a {
+    display: block;
+    padding: 20px 40px;
+    color: #2d3e50;
+    text-decoration: none;
+    font-size: 1.2em;
+    font-weight: 500;
+    border-radius: 10px;
+    transition: background 0.2s, color 0.2s;
+}
+ul.menu-principal a:hover {
+    background: #2d3e50;
+    color: #fff;
+}

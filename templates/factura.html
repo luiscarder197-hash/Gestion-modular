@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura No. {{ factura_info.factura_no }}</title>
+    <!-- Incluir Bootstrap CSS desde CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <style>
+        /* Estilos personalizados para ajustar la plantilla */
+        body {
+            background-color: #e9e9e9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.2;
+        }
+
+        .invoice-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 30px auto;
+            padding: 15mm;
+            background-color: #fff;
+            position: relative;
+        }
+
+        /* Estilos para los títulos en recuadros */
+        .box-title, .table-header-title {
+            background-color: #000 !important;
+            color: #fff !important;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 5px;
+            border: 1px solid #000 !important;
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 0 !important; /* 🔹 Esquinas cuadradas */
+        }
+        
+        .box-info {
+            font-size: 11px;
+        }
+        .box-info p {
+            margin-bottom: 2px;
+        }
+        
+        .refripartes-logo {
+            max-width: 300px;
+            height: auto;
+            display: block;
+        }
+
+        /* Tabla sin bordes */
+        .table-no-borders td, .table-no-borders th {
+            border: none;
+            padding: 3px;
+        }
+        
+        .table-no-borders th {
+            padding: 0;
+        }
+
+        /* Contenedor del logo con posicionamiento relativo */
+        .logo-container {
+            position: relative;
+        }
+
+        /* Estilo para superponer el logo sobre el borde */
+        .logo-container img {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        
+        .card-header-image {
+            width: 100%;
+            display: block;
+        }
+
+        /* 🔹 Forzar todos los cuadros rectos */
+        .card {
+            border-radius: 0 !important;
+        }
+
+        /* Estilos de impresión específicos */
+        @media print {
+
+
+            body {
+                background-color: #fff;
+                margin: 0;
+            }
+            .invoice-container {
+                width: 100%;
+                min-height: auto;
+                margin: 0;
+                padding: 5mm;
+                box-shadow: none;
+                border: none;
+            }
+            .invoice-container {
+                border: none !important;
+                box-shadow: none !important; /* por si acaso */
+            }
+
+
+            .no-print {
+                display: none !important;
+            }
+
+            /* 🔹 Forzar impresión de los fondos negros */
+            .box-title, .table-header-title {
+                background-color: #000 !important;
+                color: #fff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+    </style>
+    <script>
+        function imprimirFactura() {
+            window.print();
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Botón de imprimir (se oculta al imprimir) -->
+    <div class="no-print text-end my-2 me-3">
+        <button onclick="imprimirFactura()" class="btn btn-primary shadow-sm rounded-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-printer-fill me-2" viewBox="0 0 16 16">
+                <path d="M5 1a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2z"/>
+                <path d="M3.5 13H2a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1h-1.5V9h-11z"/>
+                <path d="M14 8H2V6h12z"/>
+            </svg>
+            Imprimir Factura
+        </button>
+    </div>
+
+    <!-- Contenedor principal de la factura -->
+    <div class="invoice-container border">
+        
+        <!-- Sección superior con logo, info de empresa y fiscal -->
+        <div class="row g-2 mt-2">
+            
+            <!-- Recuadro Izquierdo -->
+            <div class="col-6 logo-container">
+                <div class="card border border-dark h-100 p-2 d-flex flex-column justify-content-center">
+                    <img src="../static/images/logo.png" alt="Logo de la Empresa" class="refripartes-logo">
+                    <div class="box-info mt-3">
+                        <p><strong>RNC:</strong> {{ empresa_info.rnc }}</p>
+                        <p><strong>Sucursal:</strong> {{ empresa_info.sucursal }}</p>
+                        <p><strong>Dirección:</strong> {{ empresa_info.direccion }}</p>
+                        <p><strong>Provincia:</strong> {{ empresa_info.provincia }}</p>
+                        <p><strong>Tel:</strong> {{ empresa_info.telefono }}</p>
+                        <p><strong>Email:</strong> {{ empresa_info.email }}</p>
+                        <p><strong>Web:</strong> {{ empresa_info.web }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recuadro Comprobante Fiscal -->
+            <div class="col-6">
+                <div class="card border border-dark h-100 d-flex flex-column">
+                    <div class="box-title">COMPROBANTE FISCAL</div>
+                    <div class="card-body box-info d-flex flex-column justify-content-between flex-grow-1">
+                        <div class="text-center">
+                            <p>REIMPRESIÓN FISCAL</p>
+                            <p>Factura de Consumo Electrónica</p>
+                        </div>
+                        <div class="mt-2 text-start">
+                            <p><strong>NCF:</strong> E320000104324</p>
+                            <p><strong>VENCIMIENTO:</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cuadros de cliente y factura -->
+            <div class="col-6">
+                <div class="card border border-dark h-100 d-flex flex-column">
+                    <div class="box-title">CLIENTE</div>
+                    <div class="card-body box-info d-flex flex-column justify-content-between flex-grow-1">
+                        <p><strong>Nombre:</strong> {{ cliente_info.nombre }}</p>
+                        <p><strong>Dirección:</strong> {{ cliente_info.direccion }}</p>
+                        <p><strong>RNC:</strong> {{ cliente_info.rnc }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-6">
+                <div class="card border border-dark h-100 d-flex flex-column">
+                    <div class="box-title">FACTURA</div>
+                    <div class="card-body box-info d-flex flex-column justify-content-between flex-grow-1">
+                        <p><strong>Factura No.:</strong> {{ factura_info.factura_no }}</p>
+                        <p><strong>Fecha:</strong> {{ factura_info.fecha }}</p>
+                        <p><strong>Orden:</strong> {{ factura_info.orden }}</p>
+                        <p><strong>Vendedor:</strong> {{ factura_info.vendedor }}</p>
+                        <p><strong>Condición:</strong> {{ factura_info.condicion }}</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Sección de la tabla de productos -->
+        <div class="items-section mt-4">
+            <table class="table table-no-borders table-striped table-sm text-center">
+                <thead>
+                    <tr>
+                        <th scope="col"><div class="table-header-title">CÓDIGO</div></th>
+                        <th scope="col"><div class="table-header-title">DESCRIPCIÓN</div></th>
+                        <th scope="col"><div class="table-header-title">MODELO</div></th>
+                        <th scope="col"><div class="table-header-title">CANTIDAD</div></th>
+                        <th scope="col"><div class="table-header-title">PRECIO</div></th>
+                        <th scope="col"><div class="table-header-title">IMPORTE</div></th>
+                        <th scope="col"><div class="table-header-title">ITBIS</div></th>
+                        <th scope="col"><div class="table-header-title">TOTAL</div></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.codigo }}</td>
+                        <td>{{ item.descripcion }}</td>
+                        <td>{{ item.modelo }}</td>
+                        <td>{{ item.cantidad }}</td>
+                        <td>{{ item.precio }}</td>
+                        <td>{{ item.importe }}</td>
+                        <td>{{ item.itbis }}</td>
+                        <td>{{ item.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Sección de totales y firma -->
+        <div class="row mt-auto pt-2">
+            
+            <div class="col-8 d-flex flex-column align-items-start">
+                <p>El eNCF firmado será enviado al correo electrónico suministrado</p>
+            </div>
+            
+            <div class="col-4 d-flex flex-column justify-content-end align-items-end">
+                <div class="w-100 border-bottom border-dark pb-1 mb-1">
+                    <p class="d-flex justify-content-between">
+                        <span><strong>Sub Total RD$:</strong></span>
+                        <span>{{ totales.subtotal }}</span>
+                    </p>
+                    <p class="d-flex justify-content-between">
+                        <span><strong>ITBIS RD$:</strong></span>
+                        <span>{{ totales.itbis }}</span>
+                    </p>
+                </div>
+                <div class="w-100 border-top border-2 border-dark pt-1">
+                    <p class="d-flex justify-content-between fs-6 fw-bold">
+                        <span>Total RD$:</span>
+                        <span>{{ totales.total }}</span>
+                    </p>
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+    
+    <!-- Incluir Bootstrap JS desde CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+</body>
+</html>
+
+

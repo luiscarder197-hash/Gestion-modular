@@ -1,0 +1,59 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 0;
+}
+.titulo {
+    text-align: center;
+    color: #23405c;
+    margin-top: 40px;
+    margin-bottom: 30px;
+}
+.menu-principal {
+    list-style: none;
+    padding: 0;
+    max-width: 400px;
+    margin: 0 auto 30px auto;
+}
+.menu-principal li {
+    margin-bottom: 18px;
+}
+.menu-principal a {
+    display: block;
+    background: #23405c;
+    color: #fff;
+    text-decoration: none;
+    padding: 14px 0;
+    border-radius: 4px;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    transition: background 0.2s;
+}
+.menu-principal a:hover {
+    background: #18304a;
+}
+.menu-btn {
+    display: inline-block;
+    background: #23405c;
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 4px;
+    font-weight: bold;
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    font-size: 16px;
+    transition: background 0.2s;
+    z-index: 10;
+}
+.menu-btn:hover {
+    background: #18304a;
+}
+.menu-icon {
+    margin-right: 6px;
+    font-size: 1.2em;
+    vertical-align: middle;
+}

@@ -1,0 +1,150 @@
+/* Fondo y tipografía general */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 0;
+}
+
+/* Botón de menú */
+.menu-btn {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1em;
+    padding: 6px 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    border: none;
+    text-decoration: none;
+    font-weight: 500;
+    color: #2d3e50;
+    transition: background 0.2s, color 0.2s;
+}
+
+.menu-icon {
+    font-size: 1.2em;
+}
+
+/* Título principal */
+.titulo {
+    color: #2d3e50;
+    text-align: center;
+    margin-top: 40px;
+}
+
+/* Contenedor de formulario */
+.form-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 120px;
+}
+
+/* Formulario de búsqueda */
+.busqueda-form {
+    background: #fff;
+    padding: 24px 32px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    display: flex;
+    gap: 18px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+/* Grupo de campos */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.form-group label {
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+/* Inputs generales y de fecha con más ancho */
+.form-group input[type="text"],
+.form-group input[type="date"] {
+    width: 150px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    text-align: center;
+    font-size: 1em;
+}
+
+/* Botón buscar */
+.buscar-btn {
+    padding: 10px 24px;
+    background: #2d3e50;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Botón PDF */
+.pdf-btn {
+    background: #e57373;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Contenedor de la tabla */
+.tabla-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Tabla de resultados */
+.tabla-resultados {
+    margin-top: 30px;
+    border-collapse: collapse;
+    min-width: 600px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    overflow: hidden;
+}
+
+.tabla-resultados th {
+    background: #2d3e50;
+    color: #fff;
+    padding: 10px 18px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1em;
+}
+
+.tabla-resultados td {
+    padding: 8px 12px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.valor-col {
+    text-align: right;
+}
+
+.total-label {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 16px;
+    font-size: 1.1em;
+    color: #2d3e50;
+}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Ventas</title>
+    <link rel="stylesheet" href="/static/css/reporte_ventas.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="container">
+    <div class="top-bar">
+        <a class="back-link menu-btn" href="/">
+            <span class="menu-icon">&#9776;</span> Menú
+        </a>
+    </div>
+    <h1 class="titulo">Reporte de Ventas</h1>
+    <div class="contenedor-reporte">
+        <div class="form-container">
+            <form method="get" id="form-reporte-ventas" class="busqueda-form">
+                <div class="form-grid" role="group" aria-label="Filtros reporte ventas">
+                    <div class="form-group">
+                        <label for="tienda">Tienda</label>
+                        <select name="tienda" id="tienda" required class="tienda-select">
+                            <option value="">Seleccione una tienda</option>
+                            {% for t in tiendas %}
+                                <option value="{{ t.codigo }}" {% if tienda_sel==t.codigo %}selected{% endif %}>{{ t.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha_inicio">Desde</label>
+                        <input type="date" name="fecha_inicio" id="fecha_inicio" value="{{ fecha_inicio or '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha_fin">Hasta</label>
+                        <input type="date" name="fecha_fin" id="fecha_fin" value="{{ fecha_fin or '' }}" required>
+                    </div>
+                    <div class="form-group buttons-group" style="margin-left: 12px;">
+                        <button type="submit" class="buscar-btn">Buscar</button>
+                        <button type="button" class="pdf-btn" onclick="exportarPDF()">PDF</button>
+                    </div>
+                </div>
+            </form>
+            <form method="post" action="/pdf/reporte-ventas" id="form-exportar-pdf" style="display:none;">
+                <input type="hidden" name="tienda" id="pdf_tienda">
+                <input type="hidden" name="fecha_inicio" id="pdf_fecha_inicio">
+                <input type="hidden" name="fecha_fin" id="pdf_fecha_fin">
+            </form>
+            <script>
+            function exportarPDF() {
+                document.getElementById('pdf_tienda').value = document.getElementById('tienda').value;
+                document.getElementById('pdf_fecha_inicio').value = document.getElementById('fecha_inicio').value;
+                document.getElementById('pdf_fecha_fin').value = document.getElementById('fecha_fin').value;
+                document.getElementById('form-exportar-pdf').submit();
+            }
+
+            $(document).ready(function() {
+                $('#tienda').select2({
+                    placeholder: 'Seleccione una tienda',
+                    allowClear: true,
+                    templateResult: formatTienda,
+                    templateSelection: formatTiendaSelection,
+                    escapeMarkup: function(markup) { return markup; } // permitimos HTML en templates
+                });
+            });
+
+            function formatTienda(item) {
+                if (!item.id) return item.text;
+                var parts = item.text.split('|');
+                var name = parts[0] ? parts[0].trim() : item.text;
+                var code = parts[1] ? parts[1].trim() : '';
+                var $container = $(
+                    '<div class="tienda-option">' +
+                        '<div class="tienda-nombre">' + name + '</div>' +
+                        (code ? '<div class="tienda-codigo">' + code + '</div>' : '') +
+                    '</div>'
+                );
+                return $container;
+            }
+
+            function formatTiendaSelection(item) {
+                if (!item.id) return item.text;
+                var parts = item.text.split('|');
+                var name = parts[0] ? parts[0].trim() : item.text;
+                var code = parts[1] ? parts[1].trim() : '';
+                var markup = '<div class="tienda-option-selected">' +
+                                '<div class="tienda-nombre">' + name + '</div>' +
+                                (code ? '<div class="tienda-codigo">' + code + '</div>' : '') +
+                             '</div>';
+                return markup;
+            }
+            </script>
+        </div>
+        {% if resultados %}
+        <div class="tabla-reporte">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tienda</th>
+                        <th>Documento</th>
+                        <th>Fecha</th>
+                        <th>Total Venta</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resultados %}
+                    <tr>
+                        <td>{{ r.tienda }}</td>
+                        <td>{{ r.documento }}</td>
+                        <td>{{ r.fecha }}</td>
+                        <td>${{ '{:,.2f}'.format(r.total_venta) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="text-align:right;"><b>Total general:</b></td>
+                        <td><b>${{ '{:,.2f}'.format(total) }}</b></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% elif tienda_sel and fecha_inicio and fecha_fin %}
+            <div class="reporte-vacio"><span>No hay datos para ese rango.</span></div>
+        {% else %}
+            <div class="reporte-vacio"><span>Seleccione filtros y busque.</span></div>
+        {% endif %}
+    </div>
+</body>
+</html>

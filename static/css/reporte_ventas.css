@@ -1,0 +1,382 @@
+/* Estilos generales */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 0;
+}
+
+/* Estilos de la barra superior y el menú */
+/* Estilos para el botón de menú */
+.top-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.menu-btn {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1em;
+    padding: 6px 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+    border: none;
+    text-decoration: none;
+    font-weight: 500;
+    color: #2d3e50;
+    transition: background 0.2s, color 0.2s;
+}
+
+.menu-icon {
+    font-size: 1.2em;
+}
+
+/* Estilos de encabezados y títulos */
+.titulo {
+    color: #2d3e50;
+    text-align: center;
+    margin-top: 40px;
+}
+.descripcion {
+    text-align: center;
+    color: #4a5a6a;
+    margin-bottom: 30px;
+    font-size: 1.1em;
+}
+.reporte-vacio {
+    text-align: center;
+    color: #b0b8c1;
+    font-size: 1.2em;
+    margin-top: 40px;
+}
+
+/* Estilos generales */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 0;
+}
+
+.menu-title {
+    color: #2d3e50;
+    text-align: center;
+    padding: 1rem;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 1rem auto;
+    padding: 0 1rem;
+}
+
+/* Estilos del formulario */
+.form-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 120px;
+}
+
+.form-grid {
+    background: #fff;
+    padding: 24px 32px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    flex-wrap: nowrap; /* Forzar una sola fila */
+    justify-content: flex-start;
+    overflow-x: auto; /* Permite scroll horizontal en pantallas pequeñas */
+    -webkit-overflow-scrolling: touch;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+}
+
+.form-group label {
+    margin-bottom: 4px;
+    font-weight: 500;
+    color: #2d3e50;
+}
+
+.tienda-select, input[type="date"], .select2-container .select2-selection--single {
+    width: 150px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    text-align: center;
+    font-size: 1em;
+    background: white;
+    height: 38px;
+    box-sizing: border-box;
+}
+
+.buttons-group {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    margin-left: auto; /* Empuja los botones al final de la fila */
+}
+
+.buscar-btn {
+    padding: 10px 24px;
+    background: #2d3e50;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pdf-btn {
+    background: #e57373;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.buscar-btn {
+    background-color: #2563eb;
+    color: white;
+}
+
+.buscar-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.pdf-btn {
+    background-color: #dc2626;
+    color: white;
+}
+
+.pdf-btn:hover {
+    background-color: #b91c1c;
+}
+
+/* Estilos del Select2 */
+.select2-container {
+    width: 150px !important;
+}
+
+.select2-container .select2-selection--single {
+    height: 38px !important;
+    border: 1px solid #ccc !important;
+    border-radius: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 8px !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    text-align: center !important;
+    width: 100% !important;
+    padding: 4px !important;
+    font-size: 1em !important;
+    color: #2d3e50 !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 36px !important;
+    right: 6px !important;
+}
+
+.select2-dropdown {
+    border: 1px solid #ccc !important;
+    border-radius: 6px !important;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08) !important;
+}
+
+.select2-results__option {
+    padding: 8px 14px !important;
+    font-size: 1em !important;
+    color: #2d3e50 !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #2d3e50 !important;
+    color: white !important;
+}
+.contenedor-reporte {
+    max-width: 1200px; /* Ampliado para permitir una fila completa */
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    padding: 40px 30px 30px 30px;
+}
+.form-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 120px;
+}
+.busqueda-form {
+    background: #fff;
+    padding: 24px 32px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    display: flex;
+    flex-direction: row; /* Flex-direction para horizontal */
+    gap: 18px;
+    align-items: flex-end;
+    flex-wrap: nowrap; /* Evita que los elementos salten de línea */
+    width: 100%;
+}
+.form-group, .form-group-horizontal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 140px;
+}
+.form-group-horizontal label,
+.form-group label {
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+.form-group-horizontal select,
+.form-group-horizontal input[type="date"],
+.form-group input[type="text"] {
+    width: 140px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    text-align: center;
+    font-size: 1em;
+}
+
+/* Si el bloque de botones tiene también la clase form-group, forzamos fila horizontal */
+.form-group.buttons-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto; /* Empuja los botones al final de la fila */
+}
+
+/* Estilos de botones */
+.buscar-btn {
+    padding: 10px 24px;
+    background: #2d3e50;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pdf-btn {
+    background: #e57373;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+}
+.form-botones-horizontal {
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+/* Estilos para opciones de tienda en Select2 */
+.tienda-option {
+    display: flex;
+    flex-direction: column;
+}
+.tienda-option .tienda-nombre {
+    font-weight: 600;
+    color: #2d3e50;
+}
+.tienda-option .tienda-codigo {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+/* Estilo para item seleccionado que aparece en el input del select */
+.tienda-option-selected {
+    display: flex;
+    flex-direction: column;
+}
+.tienda-option-selected .tienda-nombre {
+    font-weight: 600;
+}
+.tienda-option-selected .tienda-codigo {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+/* Estilos de tablas */
+.tabla-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.tabla-reporte {
+    margin-top: 20px;
+}
+.tabla-reporte table,
+.tabla-resultados {
+    width: 100%;
+    border-collapse: collapse;
+    background: #f9fafc;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(44,62,80,0.06);
+}
+.tabla-reporte th, .tabla-reporte td,
+.tabla-resultados th, .tabla-resultados td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e6ed;
+    text-align: center;
+}
+.tabla-reporte th,
+.tabla-resultados th {
+    background: #2d3e50;
+    color: #fff;
+    font-weight: 600;
+}
+.tabla-reporte tfoot td {
+    background: #f1f3f7;
+    font-weight: 600;
+}
+.valor-col {
+    text-align: right;
+}
+.total-label {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 16px;
+    font-size: 1.1em;
+    color: #2d3e50;
+}

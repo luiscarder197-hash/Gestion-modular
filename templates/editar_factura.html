@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Factura</title>
+    <link rel="stylesheet" href="/static/css/ingresar_factura.css">
+</head>
+<body>
+    <a href="/sistema-factura" class="menu-btn"><span class="menu-icon">&#9776;</span> Sistema de Factura</a>
+    <div class="form-container">
+        <h1>Editar Factura</h1>
+        <form id="buscar-form">
+            <div class="form-group">
+                <label for="buscar_documento">Documento</label>
+                <input type="text" id="buscar_documento" name="buscar_documento" required>
+                <button type="submit" class="guardar-btn">Buscar</button>
+            </div>
+        </form>
+
+        <form id="editar-form" style="display:none;">
+            <fieldset>
+                <legend>Datos Generales</legend>
+                <div style="display: flex; gap: 18px;">
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label for="documento">Documento</label>
+                        <input type="text" id="documento" name="documento" readonly>
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" name="fecha" required>
+                    </div>
+                    <div class="form-group" style="flex:2; min-width:180px;">
+                        <label for="cliente_nombre">Nombre Cliente</label>
+                        <input type="text" id="cliente_nombre" name="cliente_nombre" required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Detalle de Productos</legend>
+                <div class="entrada-producto">
+                    <div class="form-group">
+                        <label for="nuevo_codigo_producto">Código Producto</label>
+                        <input type="text" id="nuevo_codigo_producto" placeholder="Buscar producto...">
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevo_descripcion_producto">Descripción</label>
+                        <input type="text" id="nuevo_descripcion_producto" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevo_cantidad">Cantidad</label>
+                        <input type="number" id="nuevo_cantidad" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevo_precio_unitario">Precio Unitario</label>
+                        <input type="number" step="0.01" id="nuevo_precio_unitario">
+                    </div>
+                    <button type="button" id="agregar-producto-btn">Agregar Producto</button>
+                </div>
+                <table id="lineas-factura">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Las filas de productos se agregarán aquí -->
+                    </tbody>
+                </table>
+            </fieldset>
+
+            <button type="submit" class="guardar-btn">Guardar Cambios</button>
+        </form>
+    </div>
+
+    <!-- Modal de error/exito -->
+    <div id="modal-msg" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:1000;align-items:center;justify-content:center;">
+      <div style="background:#fff;padding:30px 24px 18px 24px;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.18);min-width:320px;max-width:90vw;text-align:center;">
+        <div id="modal-msg-text" style="color:#23405c;font-size:1.1em;margin-bottom:18px;font-weight:bold;"></div>
+        <button id="cerrar-modal-msg" style="background:#23405c;color:#fff;padding:8px 24px;border:none;border-radius:4px;font-size:1em;cursor:pointer;">Aceptar</button>
+      </div>
+    </div>
+
+    <script>
+    let lineasFactura = [];
+    const tablaBody = () => document.querySelector('#lineas-factura tbody');
+
+    function renderizarTabla() {
+        const body = tablaBody();
+        body.innerHTML = '';
+            lineasFactura.forEach((linea, index) => {
+                const fila = `
+                    <tr>
+                        <td><input type="text" value="${linea.codigo_producto}" onchange="actualizarCodigo(${index}, this.value)"/></td>
+                        <td><input type="text" value="${linea.descripcion || ''}" readonly /></td>
+                        <td><input type="number" min="1" value="${linea.cantidad}" onchange="actualizarCantidad(${index}, this.value)"/></td>
+                        <td><input type="number" step="0.01" value="${linea.precio_unitario}" onchange="actualizarPrecio(${index}, this.value)"/></td>
+                    </tr>
+                `;
+                body.innerHTML += fila;
+            });
+        }
+        window.actualizarCodigo = async function(index, val) {
+            lineasFactura[index].codigo_producto = val;
+            // Autocompletar descripción
+            try {
+                const resp = await fetch(`/buscar-producto/${val}`);
+                if (resp.ok) {
+                    const prod = await resp.json();
+                    lineasFactura[index].descripcion = prod.descripcion;
+                } else {
+                    lineasFactura[index].descripcion = '';
+                }
+            } catch {
+                lineasFactura[index].descripcion = '';
+            }
+            renderizarTabla();
+        }
+        window.eliminarLinea = function(index) {
+            lineasFactura.splice(index, 1);
+            renderizarTabla();
+        }
+    // Agregar producto nuevo
+    document.getElementById('nuevo_codigo_producto').addEventListener('blur', async function() {
+        const codigo = this.value.trim();
+        if (!codigo) {
+            document.getElementById('nuevo_descripcion_producto').value = '';
+            return;
+        }
+        try {
+            const resp = await fetch(`/buscar-producto/${codigo}`);
+            if (resp.ok) {
+                const prod = await resp.json();
+                document.getElementById('nuevo_descripcion_producto').value = prod.descripcion;
+            } else {
+                document.getElementById('nuevo_descripcion_producto').value = '';
+            }
+        } catch {
+            document.getElementById('nuevo_descripcion_producto').value = '';
+        }
+    });
+
+    document.getElementById('agregar-producto-btn').addEventListener('click', function() {
+        const codigo = document.getElementById('nuevo_codigo_producto').value.trim();
+        const descripcion = document.getElementById('nuevo_descripcion_producto').value;
+        const cantidad = parseInt(document.getElementById('nuevo_cantidad').value);
+        const precio = parseFloat(document.getElementById('nuevo_precio_unitario').value);
+        if (!codigo || !descripcion || isNaN(cantidad) || cantidad <= 0 || isNaN(precio) || precio <= 0) {
+            mostrarModalMsg('Completa todos los campos del producto');
+            return;
+        }
+        lineasFactura.push({codigo_producto: codigo, descripcion, cantidad, precio_unitario: precio});
+        renderizarTabla();
+        document.getElementById('nuevo_codigo_producto').value = '';
+        document.getElementById('nuevo_descripcion_producto').value = '';
+        document.getElementById('nuevo_cantidad').value = '1';
+        document.getElementById('nuevo_precio_unitario').value = '';
+    });
+    window.eliminarLinea = function(index) {
+        lineasFactura.splice(index, 1);
+        renderizarTabla();
+    }
+    window.actualizarCantidad = function(index, val) {
+        lineasFactura[index].cantidad = parseInt(val);
+    }
+    window.actualizarPrecio = function(index, val) {
+        lineasFactura[index].precio_unitario = parseFloat(val);
+    }
+
+    document.getElementById('buscar-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const codigo = document.getElementById('buscar_documento').value.trim();
+        if (!codigo) return;
+        try {
+            const resp = await fetch(`/buscar-factura/${codigo}`);
+            if (!resp.ok) {
+                const res = await resp.json();
+                mostrarModalMsg(res.error || 'No se encontró la factura');
+                document.getElementById('editar-form').style.display = 'none';
+                return;
+            }
+            const data = await resp.json();
+            document.getElementById('documento').value = data.documento;
+            document.getElementById('fecha').value = data.fecha;
+            document.getElementById('cliente_nombre').value = data.cliente_nombre;
+            lineasFactura = data.detalles || [];
+            renderizarTabla();
+            document.getElementById('editar-form').style.display = '';
+        } catch (err) {
+            mostrarModalMsg('Error al buscar la factura');
+        }
+    });
+
+
+    document.getElementById('editar-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const codigo = document.getElementById('documento').value;
+        const payload = {
+            fecha: document.getElementById('fecha').value,
+            cliente_nombre: document.getElementById('cliente_nombre').value,
+            valor: lineasFactura.reduce((acc, l) => acc + l.cantidad * l.precio_unitario, 0),
+            itbis: lineasFactura.reduce((acc, l) => acc + l.cantidad * l.precio_unitario * 0.18, 0),
+            neto: lineasFactura.reduce((acc, l) => acc + l.cantidad * l.precio_unitario * 1.18, 0),
+            detalles: lineasFactura
+        };
+        try {
+            const resp = await fetch(`/editar-factura/${codigo}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const res = await resp.json();
+            if (resp.ok && res.mensaje) {
+                mostrarModalMsg(res.mensaje);
+                // Limpiar campos de agregar producto
+                document.getElementById('nuevo_codigo_producto').value = '';
+                document.getElementById('nuevo_descripcion_producto').value = '';
+                document.getElementById('nuevo_cantidad').value = '1';
+                document.getElementById('nuevo_precio_unitario').value = '';
+            } else {
+                mostrarModalMsg(res.error || 'Error al editar la factura');
+            }
+        } catch {
+            mostrarModalMsg('Error al editar la factura');
+        }
+    });
+
+    function mostrarModalMsg(msg) {
+        document.getElementById('modal-msg-text').innerHTML = msg;
+        document.getElementById('modal-msg').style.display = 'flex';
+    }
+    document.getElementById('cerrar-modal-msg').onclick = function() {
+        document.getElementById('modal-msg').style.display = 'none';
+        // Si el mensaje es de éxito, recargar la página
+        const msg = document.getElementById('modal-msg-text').innerText || '';
+        if (msg.toLowerCase().includes('éxito') || msg.toLowerCase().includes('exito')) {
+            location.reload();
+        }
+    };
+    </script>
+</body>
+</html>

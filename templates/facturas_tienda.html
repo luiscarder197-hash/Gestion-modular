@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Facturas Tienda</title>
+    <link rel="stylesheet" href="/static/css/facturas_tienda.css">
+</head>
+<body>
+    <div class="top-bar">
+        <a class="back-link menu-btn" href="/">
+            <span class="menu-icon">&#9776;</span> Menú
+        </a>
+    </div>
+    <h1 class="titulo">Facturas Tienda</h1>
+    <div class="form-container">
+        <form method="get" action="/facturas-tienda" class="busqueda-form">
+            <div class="form-group">
+                <label for="tienda">Tienda</label>
+                <select id="tienda" name="tienda" required>
+                    <option value="" disabled {% if not tienda %}selected{% endif %}>Seleccione</option>
+                    {% for cod in tiendas %}
+                        <option value="{{ cod }}" {% if cod == tienda %}selected{% endif %}>{{ cod }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="fecha_inicio">Desde</label>
+                <input type="date" id="fecha_inicio" name="fecha_inicio" required value="{{ fecha_inicio if fecha_inicio else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="fecha_fin">Hasta</label>
+                <input type="date" id="fecha_fin" name="fecha_fin" required value="{{ fecha_fin if fecha_fin else '' }}">
+            </div>
+            <!-- Botones de acción: Buscar y PDF -->
+            <div style="display:flex; gap:10px; align-items:center;">
+                <!-- Botón Buscar -->
+                <button type="submit" class="buscar-btn">Buscar</button>
+                <!-- Botón PDF -->
+                <button type="submit" formaction="/pdf/facturas-tienda" formmethod="post" class="pdf-btn">PDF</button>
+            </div>
+        </form>
+    </div>
+    {% if resultados %}
+    <div class="tabla-container">
+        <table class="tabla-resultados">
+            <thead>
+                <tr>
+                    <th>Documento</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in resultados %}
+                <tr>
+                    <td>{{ fila.documento }}</td>
+                    <td>{{ fila.fecha }}</td>
+                    <td>{{ fila.cliente }}</td>
+                    <td class="valor-col">{{ '{:,.2f}'.format(fila.valor) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="total-label">Total: {{ '{:,.2f}'.format(total) }}</div>
+    </div>
+    {% endif %}
+    <!-- El botón de volver al menú está arriba a la izquierda -->
+</body>
+</html>

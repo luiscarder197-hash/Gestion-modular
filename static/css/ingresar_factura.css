@@ -1,0 +1,160 @@
+.menu-btn {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1em;
+    padding: 6px 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+    border: none;
+    text-decoration: none;
+    font-weight: 500;
+    color: #2d3e50;
+}
+
+/* Estilos base del diseño original */
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 20px; /* Añadido padding para que no se pegue a los bordes */
+}
+
+.form-container {
+    background: #fff;
+    /* Adaptación: Contenedor más ancho para el formulario completo */
+    max-width: 800px; 
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1); /* Sombra un poco más pronunciada */
+}
+
+h1 {
+    text-align: center;
+    color: #23405c;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #23405c;
+    font-weight: bold;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="number"],
+select { /* Estilo unificado para todos los campos de entrada */
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #bfc9d1;
+    border-radius: 4px;
+    font-size: 15px;
+    box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
+}
+
+/* --- Adaptación: Estilos para las nuevas secciones --- */
+fieldset {
+    border: none;
+    padding: 0;
+    margin-top: 20px;
+    border-top: 1px solid #e9ecef; /* Separador sutil entre secciones */
+    padding-top: 25px;
+}
+
+legend {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #18304a; /* Un azul un poco más oscuro para jerarquía */
+    padding-right: 10px;
+    margin-left: -10px;
+}
+
+/* --- Adaptación: Estilos para el área de añadir productos --- */
+.entrada-producto {
+    display: flex; /* Alinea los campos horizontalmente */
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap; /* Permite que se ajuste en pantallas pequeñas */
+}
+
+.entrada-producto .form-group {
+    flex: 1; 
+    min-width: 150px; /* Ancho mínimo para cada campo */
+}
+
+/* --- Adaptación: Estilos para la tabla de productos --- */
+#lineas-factura {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+#lineas-factura th,
+#lineas-factura td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+#lineas-factura thead {
+    background-color: #f8f9fa; /* Fondo sutil para el encabezado de la tabla */
+}
+
+#lineas-factura th {
+    font-weight: bold;
+    color: #23405c;
+}
+
+/* --- Adaptación: Estilos para botones y campos especiales --- */
+input[readonly] { /* Indica visualmente que un campo no es editable */
+    background-color: #e9ecef;
+    cursor: not-allowed;
+}
+
+#agregar-producto-btn {
+    background: #28a745; /* Verde para acción positiva de 'Añadir' */
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+    margin-bottom: 20px;
+}
+
+#agregar-producto-btn:hover {
+    background: #218838;
+}
+
+/* Estilo original para el botón principal */
+.guardar-btn {
+    width: 100%;
+    background: #23405c;
+    color: #fff;
+    border: none;
+    padding: 12px 0;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 10px;
+}
+
+.guardar-btn:hover {
+    background: #18304a;
+}

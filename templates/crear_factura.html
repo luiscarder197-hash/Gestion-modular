@@ -1,0 +1,741 @@
+    <!-- Modal de aviso de error -->
+    <div id="modal-error" class="modal-overlay">
+        <div class="modal-content info-modal">
+            <p id="modal-error-msg"></p>
+            <div style="display: flex; justify-content: center; width: 100%;">
+                <button id="cerrar-modal-error" style="background-color: #23405c; color: white;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de éxito con imprimir -->
+    <div id="modal-exito" class="modal-overlay">
+        <div class="modal-content info-modal">
+            <p id="modal-exito-msg"></p>
+            <div style="display: flex; gap: 16px; justify-content: center; width: 100%;">
+                <button id="cerrar-modal-exito">OK</button>
+                <button id="imprimir-factura-exito" style="background-color: #23405c; color: white;">Imprimir Factura</button>
+            </div>
+        </div>
+    </div>
+    <script>
+    // Mostrar modal de error
+    function mostrarModalError(mensaje) {
+        document.getElementById('modal-error-msg').textContent = mensaje;
+        document.getElementById('modal-error').style.display = 'flex';
+    }
+    document.getElementById('cerrar-modal-error').onclick = function() {
+        document.getElementById('modal-error').style.display = 'none';
+    };
+
+    // Mostrar modal de éxito
+    function mostrarModalExito(mensaje) {
+        document.getElementById('modal-exito-msg').textContent = mensaje;
+        document.getElementById('modal-exito').style.display = 'flex';
+        // Extraer el número de factura del mensaje
+        const match = mensaje.match(/Documento:\s*(\w+)/);
+        let facturaNo = match ? match[1] : '';
+        document.getElementById('imprimir-factura-exito').onclick = function() {
+            if (facturaNo) {
+                window.open(`/factura-web?factura_no=${facturaNo}`,'_blank');
+            } else {
+                alert('No se pudo obtener el número de factura.');
+            }
+        };
+    }
+    document.getElementById('cerrar-modal-exito').onclick = function() {
+        document.getElementById('modal-exito').style.display = 'none';
+        location.reload();
+    };
+    </script>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ingresar Factura</title>
+    <link rel="stylesheet" href="/static/css/ingresar_factura.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos esenciales para los modales */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        /* Estilos de los modales del buscador */
+        .modal-content.search-modal {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 90%;
+            max-width: 700px;
+            min-height: 600px;
+            max-height: 600px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Estilos para modales de confirmación/info */
+        .modal-content.info-modal {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            min-width: 320px;
+            max-width: 420px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .modal-content p {
+            margin-bottom: 1.5rem;
+            font-size: 1.05em;
+            font-weight: bold;
+            color: #23405c;
+            line-height: 1.5;
+            text-align: center;
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .modal-content button {
+            padding: 0.75rem 1.5rem;
+            margin: 0.25rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .modal-content button:hover {
+            transform: translateY(-2px);
+        }
+
+        #cerrar-modal-info { background-color: #23405c; }
+        #cancelar-guardar { background-color: #a93226; }
+        #confirmar-guardar { background-color: #23405c; }
+
+        #cerrar-modal-info:hover { background-color: #1a3044; }
+        #cancelar-guardar:hover { background-color: #8c2a1f; }
+        #confirmar-guardar:hover { background-color: #1a3044; }
+
+        #modal-info { z-index: 1003; }
+        #modal-confirmar { z-index: 1002; }
+        #modal-buscar-cliente, #modal-buscar-producto { z-index: 1001; }
+
+        /* Estilos adicionales para inputs y tablas dentro del modal de búsqueda */
+        .search-modal input {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            width: 100%;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .search-modal .tabla-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: 420px;
+            overflow-y: scroll;
+            margin-bottom: 1rem;
+        }
+        .search-modal table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 100%;
+        }
+
+        .search-modal th, .search-modal td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        .search-modal::-webkit-scrollbar {
+            width: 8px;
+        }
+        .search-modal::-webkit-scrollbar-thumb {
+            background: #e5e7eb;
+            border-radius: 4px;
+        }
+
+        .search-modal thead th {
+            position: sticky;
+            top: 0;
+            background-color: white;
+            z-index: 10;
+        }
+
+        .search-modal tbody tr {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .search-modal tbody tr:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <a href="/sistema-factura" class="menu-btn"><span class="menu-icon">&#9776;</span> Sistema de Factura</a>
+        <h1>Ingresar Factura</h1>
+        <form id="factura-form">
+            <fieldset>
+                <legend>Datos Generales</legend>
+                <div style="display: flex; gap: 18px;">
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label for="documento">Documento</label>
+                        <input type="text" id="documento" name="documento" readonly value="" style="background:#eee;">
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" name="fecha" required>
+                    </div>
+                    <div class="form-group" style="flex:2; min-width:180px;">
+                        <label for="cliente_nombre">Nombre Cliente</label>
+                        <input type="text" id="cliente_nombre" name="cliente_nombre" placeholder="Buscar Clientes..." required>
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:120px;">
+                        <label for="rnc">RNC</label>
+                        <input type="text" id="rnc" name="rnc" readonly>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Detalle de Productos</legend>
+                <div class="entrada-producto">
+                    <div class="form-group">
+                        <label for="codigo_producto">Código Producto</label>
+                        <input type="text" id="codigo_producto" placeholder="Buscar producto...">
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion_producto">Descripción</label>
+                        <input type="text" id="descripcion_producto" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="modelo_producto">Modelo</label>
+                        <input type="text" id="modelo_producto" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="cantidad">Cantidad</label>
+                        <input type="number" id="cantidad" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="precio_unitario">Precio Unitario</label>
+                        <input type="number" step="0.01" id="precio_unitario" placeholder="0.00">
+                    </div>
+                    <button type="button" id="agregar-producto-btn">Agregar Producto</button>
+                </div>
+
+                <table id="lineas-factura">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Modelo</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </fieldset>
+
+            <fieldset>
+                <legend>Resumen de Totales</legend>
+                <div class="form-group">
+                    <label for="valor">Subtotal</label>
+                    <input type="number" step="0.01" id="valor" name="valor" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="descuento">Descuento</label>
+                    <input type="number" step="0.01" id="descuento" name="descuento" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="itbis">ITBIS</label>
+                    <input type="number" step="0.01" id="itbis" name="itbis" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="neto">Total Neto</label>
+                    <input type="number" step="0.01" id="neto" name="neto" readonly>
+                </div>
+            </fieldset>
+
+            <button type="button" id="btn-confirmar-guardar" class="guardar-btn">Guardar Factura</button>
+        </form>
+    </div>
+
+    <div id="modal-confirmar" class="modal-overlay">
+        <div class="modal-content info-modal">
+            <p>¿Está seguro de que la información ingresada es correcta?<br>Verifique antes de guardar la factura.</p>
+            <div style="display: flex; gap: 16px; justify-content: center; width: 100%;">
+                <button id="confirmar-guardar">Sí, Guardar</button>
+                <button id="cancelar-guardar">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-info" class="modal-overlay">
+        <div class="modal-content info-modal">
+            <p id="modal-info-msg"></p>
+            <div id="modal-info-btns" style="display: flex; justify-content: center; width: 100%;">
+                <button id="cerrar-modal-info">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-buscar-cliente" class="modal-overlay">
+        <div class="modal-content search-modal">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Buscar Cliente</h2>
+            <input type="text" id="busqueda-cliente" placeholder="Buscar cliente por nombre o RNC...">
+            <div class="tabla-scroll mt-4">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Nombre Cliente</th>
+                            <th class="text-left">RNC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-clientes"></tbody>
+                </table>
+            </div>
+            <button class="mt-4 bg-[#23405c] hover:bg-[#1a3044] text-white font-bold py-2 px-4 rounded-lg" onclick="document.getElementById('modal-buscar-cliente').style.display='none'">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modal-buscar-producto" class="modal-overlay">
+        <div class="modal-content search-modal">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Buscar Producto</h2>
+            <input type="text" id="busqueda-producto" placeholder="Buscar producto por código o descripción...">
+            <div class="tabla-scroll mt-4">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Código</th>
+                            <th class="text-left">Descripción</th>
+                            <th class="text-left">Modelo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-productos"></tbody>
+                </table>
+            </div>
+            <button class="mt-4 bg-[#23405c] hover:bg-[#1a3044] text-white font-bold py-2 px-4 rounded-lg" onclick="document.getElementById('modal-buscar-producto').style.display='none'">Cerrar</button>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const documentoInput = document.getElementById('documento');
+        const fechaInput = document.getElementById('fecha');
+        const TASA_ITBIS = 0.18;
+        let lineasFactura = [];
+
+        const modalConfirmar = document.getElementById('modal-confirmar');
+        const modalInfo = document.getElementById('modal-info');
+        const modalInfoMsg = document.getElementById('modal-info-msg');
+        const cerrarModalInfoBtn = document.getElementById('cerrar-modal-info');
+        const btnConfirmarGuardar = document.getElementById('btn-confirmar-guardar');
+        const confirmarGuardarBtn = document.getElementById('confirmar-guardar');
+        const cancelarGuardarBtn = document.getElementById('cancelar-guardar');
+
+        if (documentoInput) documentoInput.value = '';
+        if (fechaInput) {
+            const hoy = new Date();
+            const yyyy = hoy.getFullYear();
+            const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dd = String(hoy.getDate()).padStart(2, '0');
+            fechaInput.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        btnConfirmarGuardar.addEventListener('click', () => {
+            modalConfirmar.style.display = 'flex';
+        });
+
+        cancelarGuardarBtn.addEventListener('click', () => {
+            modalConfirmar.style.display = 'none';
+        });
+
+        confirmarGuardarBtn.addEventListener('click', async () => {
+            modalConfirmar.style.display = 'none';
+            btnConfirmarGuardar.disabled = true;
+
+            try {
+                const respDoc = await fetch('/siguiente-documento-bo');
+                if (!respDoc.ok) {
+                    throw new Error('No se pudo obtener el número de documento.');
+                }
+                const dataDoc = await respDoc.json();
+                const numeroDocumentoGenerado = dataDoc.siguiente;
+
+                // Obtener valores de los campos requeridos
+                const clienteNombre = document.getElementById('cliente_nombre').value;
+                const clienteRnc = document.getElementById('rnc').value;
+                // Puedes obtener el vendedor de un input o asignar uno fijo si aplica
+                let vendedor = '';
+                const vendedorInput = document.getElementById('vendedor');
+                if (vendedorInput) {
+                    vendedor = vendedorInput.value;
+                } else {
+                    vendedor = 'Vendedor'; // Cambia esto si tienes lógica para el vendedor
+                }
+                // Totales
+                const totalImporte = parseFloat(document.getElementById('valor').value) || 0;
+                const totalItbis = parseFloat(document.getElementById('itbis').value) || 0;
+                const totalFinal = parseFloat(document.getElementById('neto').value) || 0;
+
+                const facturaData = {
+                    documento: numeroDocumentoGenerado,
+                    fecha: fechaInput.value,
+                    cliente_nombre: clienteNombre,
+                    cliente_rnc: clienteRnc,
+                    vendedor: vendedor,
+                    total_importe: totalImporte,
+                    total_itbis: totalItbis,
+                    total_final: totalFinal,
+                    detalles: lineasFactura.map(linea => ({
+                        codigo_producto: linea.codigo_producto,
+                        descripcion: linea.descripcion,
+                        cantidad: linea.cantidad,
+                        precio_unitario: linea.precio_unitario
+                    }))
+                };
+
+                if (facturaData.detalles.length === 0) {
+                    throw new Error('Debe agregar al menos un producto a la factura.');
+                }
+
+                const response = await fetch('/guardar-factura', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(facturaData)
+                });
+
+                if (response.ok) {
+                    mostrarMensaje('éxito', `Factura guardada con éxito. Documento: ${numeroDocumentoGenerado}`);
+                    mostrarBotonImprimirFactura(true, numeroDocumentoGenerado);
+                    limpiarFormulario();
+                } else {
+                    const errorText = await response.text();
+                    try {
+                        const errorData = JSON.parse(errorText);
+                        throw new Error(errorData.detail || 'Error inesperado al guardar la factura.');
+                    } catch (e) {
+                        throw new Error(`Error en el servidor (${response.status} ${response.statusText}): ${errorText || 'No se recibieron más detalles.'}`);
+                    }
+                }
+            } catch (error) {
+                mostrarMensaje('error', `Error: ${error.message}`);
+            } finally {
+                btnConfirmarGuardar.disabled = false;
+            }
+        });
+
+        cerrarModalInfoBtn.addEventListener('click', () => {
+            modalInfo.style.display = 'none';
+            const msg = modalInfoMsg.innerHTML || '';
+            if (msg.toLowerCase().includes('éxito')) {
+                location.reload();
+            }
+        });
+
+        // Mostrar solo el botón OK si el mensaje es de error/advertencia
+        function mostrarBotonImprimirFactura(mostrar, facturaNo) {
+            const btns = document.getElementById('modal-info-btns');
+            if (!btns) return;
+            btns.innerHTML = '';
+            if (mostrar) {
+                btns.innerHTML = `
+                    <button id="cerrar-modal-info" style="background-color: #23405c; color: white;">OK</button>
+                    <button id="imprimir-factura-info" style="background-color: #23405c; color: white;">Imprimir Factura</button>
+                `;
+                const imprimirFacturaInfoBtn = document.getElementById('imprimir-factura-info');
+                if (imprimirFacturaInfoBtn) {
+                    imprimirFacturaInfoBtn.addEventListener('click', () => {
+                        window.open(`/factura-web?factura_no=${facturaNo}`,'_blank');
+                    });
+                }
+            } else {
+                btns.innerHTML = `<button id="cerrar-modal-info" style="background-color: #23405c; color: white;">OK</button>`;
+            }
+            // Reasignar evento cerrar
+            const cerrarModalInfoBtn = document.getElementById('cerrar-modal-info');
+            if (cerrarModalInfoBtn) {
+                cerrarModalInfoBtn.addEventListener('click', () => {
+                    modalInfo.style.display = 'none';
+                    const msg = modalInfoMsg.innerHTML || '';
+                    if (msg.toLowerCase().includes('éxito')) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+
+        // Ejemplo de uso: mostrarBotonImprimirFactura(true) para éxito, mostrarBotonImprimirFactura(false) para error/advertencia
+        // Llama mostrarBotonImprimirFactura(false) cuando el mensaje sea de error o advertencia
+
+        function mostrarMensaje(tipo, mensaje) {
+            modalInfoMsg.innerHTML = mensaje;
+            modalInfoMsg.style.color = (tipo === 'éxito') ? '#23405c' : '#c0392b';
+            modalInfo.style.display = 'flex';
+        }
+
+        function limpiarFormulario() {
+            documentoInput.value = '';
+            document.getElementById('cliente_nombre').value = '';
+            document.getElementById('rnc').value = '';
+            lineasFactura = [];
+            renderizarTabla();
+            actualizarTotales();
+            limpiarCamposProducto();
+        }
+
+        function renderizarTabla() {
+            const tablaBody = document.querySelector('#lineas-factura tbody');
+            tablaBody.innerHTML = '';
+            lineasFactura.forEach((linea, index) => {
+                const subtotal = linea.cantidad * linea.precio_unitario;
+                const fila = `
+                    <tr>
+                        <td>${linea.codigo_producto}</td>
+                        <td>${linea.descripcion}</td>
+                        <td>${linea.modelo || ''}</td>
+                        <td>${linea.cantidad}</td>
+                        <td>${linea.precio_unitario.toFixed(2)}</td>
+                        <td>${subtotal.toFixed(2)}</td>
+                        <td><button type="button" class="accion-btn" onclick="eliminarLinea(${index})">Eliminar</button></td>
+                    </tr>
+                `;
+                tablaBody.innerHTML += fila;
+            });
+        }
+
+        function actualizarTotales() {
+            const subtotalInput = document.getElementById('valor');
+            const descuentoInput = document.getElementById('descuento');
+            const itbisInput = document.getElementById('itbis');
+            const netoInput = document.getElementById('neto');
+            let subtotal = 0;
+            lineasFactura.forEach(linea => {
+                subtotal += linea.cantidad * linea.precio_unitario;
+            });
+            const descuento = parseFloat(descuentoInput.value) || 0;
+            const itbis = (subtotal - descuento) * TASA_ITBIS;
+            const neto = (subtotal - descuento) + itbis;
+            subtotalInput.value = subtotal.toFixed(2);
+            itbisInput.value = itbis.toFixed(2);
+            netoInput.value = neto.toFixed(2);
+        }
+
+        function limpiarCamposProducto() {
+            const codigoProductoInput = document.getElementById('codigo_producto');
+            const descripcionProductoInput = document.getElementById('descripcion_producto');
+            const modeloProductoInput = document.getElementById('modelo_producto');
+            const cantidadInput = document.getElementById('cantidad');
+            const precioUnitarioInput = document.getElementById('precio_unitario');
+            codigoProductoInput.value = '';
+            descripcionProductoInput.value = '';
+            modeloProductoInput.value = '';
+            cantidadInput.value = '1';
+            precioUnitarioInput.value = '';
+            codigoProductoInput.focus();
+        }
+
+        window.eliminarLinea = function(index) {
+            lineasFactura.splice(index, 1);
+            renderizarTabla();
+            actualizarTotales();
+        }
+
+        let clientesIniciales = [];
+        let buscando = false;
+        const clienteInput = document.getElementById('cliente_nombre');
+        const rncInput = document.getElementById('rnc');
+        const modalBuscarCliente = document.getElementById('modal-buscar-cliente');
+        const busquedaCliente = document.getElementById('busqueda-cliente');
+        const listaClientes = document.getElementById('lista-clientes');
+
+        clienteInput.addEventListener('dblclick', async () => {
+            modalBuscarCliente.style.display = 'flex';
+            busquedaCliente.value = '';
+            listaClientes.innerHTML = '<tr><td colspan="2">Cargando...</td></tr>';
+            try {
+                const resp = await fetch('/clientes-distintos');
+                clientesIniciales = await resp.json();
+                renderizarListaClientes(clientesIniciales.slice(0, 20));
+            } catch {
+                listaClientes.innerHTML = '<tr><td colspan="2">Error al cargar clientes</td></tr>';
+            }
+            busquedaCliente.focus();
+        });
+
+        busquedaCliente.addEventListener('input', async () => {
+            const filtro = busquedaCliente.value.trim();
+            if (filtro === "") {
+                renderizarListaClientes(clientesIniciales.slice(0, 20));
+                return;
+            }
+            if (buscando) return;
+            buscando = true;
+            listaClientes.innerHTML = '<tr><td colspan="2">Buscando...</td></tr>';
+            try {
+                const resp = await fetch(`/buscar-clientes?query=${encodeURIComponent(filtro)}&limit=20`);
+                const resultados = await resp.json();
+                renderizarListaClientes(resultados);
+            } catch {
+                listaClientes.innerHTML = '<tr><td colspan="2">Error al buscar</td></tr>';
+            }
+            buscando = false;
+        });
+
+        function renderizarListaClientes(lista) {
+            listaClientes.innerHTML = '';
+            if (lista.length === 0) {
+                listaClientes.innerHTML = '<tr><td colspan="2">No hay resultados</td></tr>';
+                return;
+            }
+            lista.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${c.nombre}</td><td>${c.rnc}</td>`;
+                tr.style.cursor = 'pointer';
+                tr.ondblclick = () => {
+                    clienteInput.value = c.nombre;
+                    rncInput.value = c.rnc;
+                    modalBuscarCliente.style.display = 'none';
+                };
+                listaClientes.appendChild(tr);
+            });
+        }
+
+        let productosIniciales = [];
+        let buscandoProducto = false;
+        const codigoProductoInput = document.getElementById('codigo_producto');
+        const descripcionProductoInput = document.getElementById('descripcion_producto');
+        const modeloProductoInput = document.getElementById('modelo_producto');
+        const modalBuscarProducto = document.getElementById('modal-buscar-producto');
+        const busquedaProducto = document.getElementById('busqueda-producto');
+        const listaProductos = document.getElementById('lista-productos');
+        const precioUnitarioInput = document.getElementById('precio_unitario');
+        const cantidadInput = document.getElementById('cantidad');
+        const agregarBtn = document.getElementById('agregar-producto-btn');
+        const descuentoInput = document.getElementById('descuento');
+        descuentoInput.addEventListener('input', actualizarTotales);
+
+        codigoProductoInput.addEventListener('dblclick', async () => {
+            modalBuscarProducto.style.display = 'flex';
+            busquedaProducto.value = '';
+            listaProductos.innerHTML = '<tr><td colspan="3">Cargando...</td></tr>';
+            try {
+                const resp = await fetch('/productos-distintos');
+                productosIniciales = await resp.json();
+                renderizarListaProductos(productosIniciales.slice(0, 20));
+            } catch {
+                listaProductos.innerHTML = '<tr><td colspan="3">Error al cargar productos</td></tr>';
+            }
+            busquedaProducto.focus();
+        });
+
+        busquedaProducto.addEventListener('input', async () => {
+            const filtro = busquedaProducto.value.trim();
+            if (filtro === "") {
+                renderizarListaProductos(productosIniciales.slice(0, 20));
+                return;
+            }
+            if (buscandoProducto) return;
+            buscandoProducto = true;
+            listaProductos.innerHTML = '<tr><td colspan="3">Buscando...</td></tr>';
+            try {
+                const resp = await fetch(`/buscar-productos?query=${encodeURIComponent(filtro)}&limit=20`);
+                const resultados = await resp.json();
+                renderizarListaProductos(resultados);
+            } catch {
+                listaProductos.innerHTML = '<tr><td colspan="3">Error al buscar</td></tr>';
+            }
+            buscandoProducto = false;
+        });
+
+        function renderizarListaProductos(lista) {
+            listaProductos.innerHTML = '';
+            if (lista.length === 0) {
+                listaProductos.innerHTML = '<tr><td colspan="3">No hay resultados</td></tr>';
+                return;
+            }
+            lista.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.codigo}</td><td>${p.descripcion}</td><td>${p.modelo || ''}</td>`;
+                tr.style.cursor = 'pointer';
+                tr.ondblclick = () => {
+                    codigoProductoInput.value = p.codigo;
+                    descripcionProductoInput.value = p.descripcion;
+                    modeloProductoInput.value = p.modelo || '';
+                    modalBuscarProducto.style.display = 'none';
+                };
+                listaProductos.appendChild(tr);
+            });
+        }
+
+        codigoProductoInput.addEventListener('blur', async () => {
+            const codigo = codigoProductoInput.value.trim();
+            precioUnitarioInput.value = '';
+            if (codigo) {
+                try {
+                    const response = await fetch(`/buscar-producto/${codigo}`);
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.detail || 'Producto no encontrado');
+                    }
+                    const producto = await response.json();
+                    descripcionProductoInput.value = producto.descripcion;
+                    modeloProductoInput.value = producto.modelo || '';
+                    precioUnitarioInput.focus();
+                } catch (error) {
+                    mostrarMensaje('error', error.message);
+                    descripcionProductoInput.value = '';
+                }
+            }
+        });
+
+        agregarBtn.addEventListener('click', () => {
+            const producto = {
+                codigo_producto: codigoProductoInput.value.trim(),
+                descripcion: descripcionProductoInput.value,
+                modelo: modeloProductoInput.value,
+                cantidad: parseInt(cantidadInput.value),
+                precio_unitario: parseFloat(precioUnitarioInput.value)
+            };
+
+            if (!producto.codigo_producto || !producto.descripcion || producto.cantidad <= 0 || isNaN(producto.precio_unitario) || producto.precio_unitario <= 0) {
+                mostrarModalError('Por favor, complete todos los campos del producto correctamente, incluyendo un precio válido.');
+                return;
+            }
+
+            lineasFactura.push(producto);
+            renderizarTabla();
+            actualizarTotales();
+            limpiarCamposProducto();
+        });
+    });
+</script>
+</body>
+</html>
